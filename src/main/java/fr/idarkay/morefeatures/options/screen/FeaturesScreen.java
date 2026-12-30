@@ -59,10 +59,10 @@ public abstract class FeaturesScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         //this.renderBackground(context, mouseX, mouseY, delta);
         context.centeredText(this.font, this.title, this.width / 2, 15, 16777215);
-        super.extractBackground(context, mouseX, mouseY, delta);
+        super.extractBackground(context);
     }
 
     @Override

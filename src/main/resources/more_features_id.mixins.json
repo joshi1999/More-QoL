@@ -11,7 +11,8 @@
     "MultiPlayerGameModeMixin",
     "ClientWorldPropertiesMixin",
     "OptionsMixin",
-    "AbstractContainerScreenMixin"
+    "AbstractContainerScreenMixin",
+    "SlotWidgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -8,8 +8,8 @@ More QoL
 ---
   [![Status](https://img.shields.io/badge/status-active-success.svg)]() 
   [![GitHub Release](https://img.shields.io/github/release/joshi1999/Features-mod.svg)](https://github.com/joshi1999/Features-mod/releases/latest)
-  [![Minecraft version](https://img.shields.io/badge/Minecraft_version-26.1.2-informational)](https://www.minecraft.net/store/minecraft-java-edition)
-  [![Fabric Version](https://img.shields.io/badge/Fabric_version-0.149.0%2B26.1.2-informational)]()
+  [![Minecraft version](https://img.shields.io/badge/Minecraft_version-26.4.1-informational)](https://www.minecraft.net/store/minecraft-java-edition)
+  [![Fabric Version](https://img.shields.io/badge/Fabric_version-0.170.0%2B26.4.1-informational)]()
 ---
 
 ## 📝 Table of Contents

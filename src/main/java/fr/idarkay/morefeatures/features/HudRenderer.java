@@ -4,7 +4,6 @@ import fr.idarkay.morefeatures.FeaturesClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.world.effect.MobEffectInstance;
 
 import java.util.logging.Logger;
@@ -13,7 +12,7 @@ import java.util.logging.Logger;
  * Renders remaining effect time under the effect icons
  */
 public class HudRenderer {
-    public void render(GuiGraphicsExtractor drawContext, DeltaTracker renderTickCounter) {
+    public void render(GuiGraphicsExtractor drawContext) {
         if (!FeaturesClient.options().effectTime) {
             return;
         }

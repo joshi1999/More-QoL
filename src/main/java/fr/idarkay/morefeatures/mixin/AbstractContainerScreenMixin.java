@@ -1,14 +1,14 @@
 package fr.idarkay.morefeatures.mixin;
 
 import fr.idarkay.morefeatures.FeaturesClient;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -22,7 +22,6 @@ import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -34,11 +33,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     protected abstract boolean checkHotbarKeyPressed(KeyEvent keyInput);
 
     @Shadow
-    @Nullable
-    protected Slot hoveredSlot;
-
-    @Shadow
-    protected abstract void slotClicked(Slot slot, int invSlot, int clickData, ContainerInput actionType);
+    protected abstract void slotClicked(SlotWidget slot, int invSlot, int clickData, ContainerInput actionType);
 
     @Shadow
     @Final
@@ -46,7 +41,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
 
     @Shadow
     @Nullable
-    protected abstract Slot getHoveredSlot(double xPosition, double yPosition);
+    protected abstract SlotWidget getHoveredSlot();
 
     protected AbstractContainerScreenMixin(Component title) {
         super(title);
@@ -62,22 +57,26 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
             return true;
         } else if (keyInput.input() != 256 && !this.minecraft.options.keyInventory.matches(keyInput)) {
             this.checkHotbarKeyPressed(keyInput);
-            if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
+            SlotWidget hoveredSlot = this.getHoveredSlot();
+            if (hoveredSlot != null && hoveredSlot.slot().hasItem()) {
                 if (this.minecraft.options.keyPickItem.matches(keyInput)) {
-                    this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, 0, ContainerInput.CLONE);
+                    this.slotClicked(hoveredSlot, hoveredSlot.slot().index, 0, ContainerInput.CLONE);
                 } else if (this.minecraft.options.keyDrop.matches(keyInput)) {
                     boolean control = keyInput.hasControlDownWithQuirk();
                     if (keyInput.hasShiftDown() && control) {
-                        Item focusedType = this.hoveredSlot.getItem().getItem();
+                        Item focusedType = hoveredSlot.slot().getItem().getItem();
                         if (!focusedType.equals(Items.AIR)) {
                             for (Slot slot : menu.slots) {
                                 if (slot.getItem().getItem().equals(focusedType)) {
-                                    this.slotClicked(slot, slot.index, 1, ContainerInput.THROW);
+                                    SlotWidget slotWidget = this.getSlotWidget(slot);
+                                    if (slotWidget != null) {
+                                        this.slotClicked(slotWidget, slot.index, 1, ContainerInput.THROW);
+                                    }
                                 }
                             }
                         }
                     } else
-                        this.slotClicked(this.hoveredSlot, this.hoveredSlot.index, control ? 1 : 0, ContainerInput.THROW);
+                        this.slotClicked(hoveredSlot, hoveredSlot.slot().index, control ? 1 : 0, ContainerInput.THROW);
                 }
             }
             return true;
@@ -91,22 +90,19 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     public void mouseDragged(MouseButtonEvent click, double offsetX, double offsetY, CallbackInfoReturnable<Boolean> cir) {
         if ((click.button() == 0 || click.button() == 1) && click.hasShiftDown()
                 && this.minecraft.player.containerMenu.getCarried().isEmpty()) {
-            Slot slot = this.getHoveredSlot(click.x(), click.y());
-            if (slot != null && !slot.getItem().isEmpty()) {
-                this.slotClicked(slot, slot.index, click.button(), ContainerInput.QUICK_MOVE);
+            SlotWidget slot = this.getHoveredSlot();
+            if (slot != null && !slot.slot().getItem().isEmpty()) {
+                this.slotClicked(slot, slot.slot().index, click.button(), ContainerInput.QUICK_MOVE);
             }
         }
     }
 
-    @Inject(method = "extractSlot", at = @At("RETURN"))
-    private void extractSlot(GuiGraphicsExtractor context, Slot slot, int mouseX, int mouseY, CallbackInfo ci) {
-        final ItemStack cursor = this.menu.getCarried();
-        final ItemStack slotIT = slot.getItem();
-        if ((FeaturesClient.options().lightSameItem && !slotIT.isEmpty()
-                && !cursor.isEmpty()
-                && slot.getItem().getItem().equals(cursor.getItem()))
-        ) {
-            context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, FeaturesClient.options().getLightSameItemColor());
+    private SlotWidget getSlotWidget(Slot slot) {
+        for (GuiEventListener child : this.children()) {
+            if (child instanceof SlotWidget slotWidget && slotWidget.slot() == slot) {
+                return slotWidget;
+            }
         }
+        return null;
     }
 }
